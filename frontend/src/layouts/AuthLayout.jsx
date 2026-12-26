@@ -1,18 +1,20 @@
-import { GraduationCap, ShieldCheck, Calculator, Award } from "lucide-react";
+import { ShieldCheck, Calculator, Award } from "lucide-react";
+import BrandMark from "../components/BrandMark";
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 lg:flex-row">
       {/* Panel Branding Kiri */}
-      <div className="hidden bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-900 p-10 text-white lg:flex lg:w-5/12 lg:flex-col lg:justify-between">
+      <div
+        className="hidden bg-slate-950 bg-cover bg-center p-10 text-white lg:flex lg:w-5/12 lg:flex-col lg:justify-between"
+        style={{ backgroundImage: "url('/auth-network-bg.svg')" }}
+      >
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-              <GraduationCap className="h-6 w-6 text-indigo-100" />
-            </div>
+            <BrandMark className="h-12 w-12 shrink-0" />
             <div>
-              <h1 className="text-xl font-bold tracking-tight">BeasiswaSmart</h1>
-              <p className="text-xs text-indigo-200">Sistem Pendukung Keputusan BeSmart</p>
+              <h1 className="text-xl font-extrabold tracking-tight">BeSmart</h1>
+              <p className="text-xs text-indigo-200">Beasiswa · seleksi transparan</p>
             </div>
           </div>
 
@@ -52,12 +54,10 @@ export default function AuthLayout({ title, subtitle, children }) {
       {/* Panel Form Kanan */}
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
         <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <GraduationCap className="h-6 w-6" />
-          </div>
+          <BrandMark className="h-11 w-11 shrink-0" />
           <div>
-            <span className="text-lg font-bold text-slate-900">BeasiswaSmart</span>
-            <p className="text-xs text-slate-500">SPK Beasiswa Metode ARAS</p>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">BeSmart</span>
+            <p className="text-xs text-slate-500">Beasiswa · Metode ARAS</p>
           </div>
         </div>
 

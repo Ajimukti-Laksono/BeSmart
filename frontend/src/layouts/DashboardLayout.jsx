@@ -15,7 +15,6 @@ import {
   ChevronDown,
   ClipboardCheck,
   FileText,
-  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu as MenuIcon,
@@ -28,6 +27,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useToast } from "../hooks/useToast";
 import RoleBadge from "../components/RoleBadge";
 import ConfirmModal from "../components/ConfirmModal";
+import BrandMark from "../components/BrandMark";
 
 const NAV_BY_ROLE = {
   admin: [
@@ -54,12 +54,10 @@ function SidebarContent({ navItems, onNavigate }) {
   return (
     <div className="flex h-full flex-col bg-slate-900 text-slate-100">
       <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow">
-          <GraduationCap className="h-5 w-5" />
-        </div>
+        <BrandMark className="h-10 w-10 shrink-0" />
         <div>
-          <p className="text-sm font-bold tracking-tight text-white">BeasiswaSmart</p>
-          <p className="text-[11px] text-slate-400">SPK Metode ARAS</p>
+          <p className="text-base font-extrabold tracking-tight text-white">BeSmart</p>
+          <p className="text-[10px] font-medium tracking-wide text-slate-400">BEASISWA · ARAS</p>
         </div>
       </div>
 

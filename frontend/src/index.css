@@ -8,3 +8,31 @@
   }
 }
 
+@keyframes brand-accent-pulse {
+  0%, 100% {
+    opacity: .18;
+  }
+  50% {
+    opacity: .76;
+  }
+}
+
+.brand-mark::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(135deg, #60a5fa 4%, #67e8d0 82%);
+  -webkit-mask: url("/besmart-accent-mask.png") center / contain no-repeat;
+  mask: url("/besmart-accent-mask.png") center / contain no-repeat;
+  filter: drop-shadow(0 0 4px rgb(45 212 191 / 70%));
+  animation: brand-accent-pulse 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark::after {
+    animation: none;
+    opacity: .32;
+  }
+}
+
