@@ -1,14 +1,13 @@
 import { ShieldCheck, Calculator, Award } from "lucide-react";
 import BrandMark from "../components/BrandMark";
+import AnimatedBlueBackground from "../components/AnimatedBlueBackground";
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 lg:flex-row">
       {/* Panel Branding Kiri */}
-      <div
-        className="hidden bg-slate-950 bg-cover bg-center p-10 text-white lg:flex lg:w-5/12 lg:flex-col lg:justify-between"
-        style={{ backgroundImage: "url('/auth-network-bg.svg')" }}
-      >
+      <div className="relative isolate hidden overflow-hidden bg-slate-950 p-10 text-white lg:flex lg:w-5/12 lg:flex-col lg:justify-between">
+        <AnimatedBlueBackground />
         <div>
           <div className="flex items-center gap-3">
             <BrandMark className="h-12 w-12 shrink-0" />
@@ -54,7 +53,7 @@ export default function AuthLayout({ title, subtitle, children }) {
       {/* Panel Form Kanan */}
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
         <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-          <BrandMark className="h-11 w-11 shrink-0" />
+          <BrandMark variant="light" className="h-11 w-11 shrink-0" />
           <div>
             <span className="text-lg font-extrabold tracking-tight text-slate-900">BeSmart</span>
             <p className="text-xs text-slate-500">Beasiswa · Metode ARAS</p>

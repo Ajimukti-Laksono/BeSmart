@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { CalendarRange, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CalendarRange, Pencil, Plus, Trash2, UserPlus, X } from "lucide-react";
 import {
   createPeriodApi,
   deletePeriodApi,
   getPeriodsApi,
+  seedPeriodDummyApi,
   updatePeriodApi,
   updatePeriodStatusApi,
 } from "../../api/periods";
@@ -19,6 +20,7 @@ const EMPTY_FORM = {
   kuota_penerima: 5,
   status: "buka",
   is_active: true,
+  include_dummy_applicants: true,
 };
 
 export default function PeriodsPage() {
@@ -35,6 +37,7 @@ export default function PeriodsPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
+  const [seedingPeriodId, setSeedingPeriodId] = useState(null);
 
   const fetchPeriods = useCallback(async () => {
     setLoading(true);
@@ -93,8 +96,15 @@ export default function PeriodsPage() {
         await updatePeriodApi(editingPeriod.id, payload);
         toast.success("Periode beasiswa berhasil diperbarui.");
       } else {
-        await createPeriodApi(payload);
-        toast.success("Periode beasiswa baru berhasil dibuat.");
+        await createPeriodApi({
+          ...payload,
+          include_dummy_applicants: Boolean(form.include_dummy_applicants),
+        });
+        toast.success(
+          form.include_dummy_applicants
+            ? "Periode baru dibuat dan data dummy mahasiswa otomatis ditambahkan."
+            : "Periode beasiswa baru berhasil dibuat."
+        );
       }
       setModalOpen(false);
       fetchPeriods();
@@ -130,6 +140,19 @@ export default function PeriodsPage() {
       toast.error(getErrorMessage(err, "Gagal menghapus periode."));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleSeedDummy = async (period) => {
+    setSeedingPeriodId(period.id);
+    try {
+      await seedPeriodDummyApi(period.id);
+      toast.success(`Data dummy mahasiswa ditetapkan untuk "${period.nama_periode}".`);
+      fetchPeriods();
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Gagal menetapkan data dummy mahasiswa."));
+    } finally {
+      setSeedingPeriodId(null);
     }
   };
 
@@ -231,6 +254,16 @@ export default function PeriodsPage() {
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
+                          disabled={seedingPeriodId === period.id}
+                          onClick={() => handleSeedDummy(period)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                          title="Tetapkan 18 data dummy mahasiswa pada periode ini"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" />
+                          {seedingPeriodId === period.id ? "Mengisi..." : "Isi Dummy"}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openEdit(period)}
                           className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
                           title="Edit periode"
@@ -328,6 +361,28 @@ export default function PeriodsPage() {
                 />
                 Periode aktif ditampilkan
               </label>
+
+              {!editingPeriod && (
+                <label className="flex items-start gap-2.5 rounded-xl border border-indigo-100 bg-indigo-50/70 p-3 text-xs text-indigo-950">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.include_dummy_applicants)}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, include_dummy_applicants: e.target.checked }))
+                    }
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  />
+                  <span>
+                    <strong className="block font-semibold">
+                      Tetapkan otomatis data dummy mahasiswa (18 pendaftar)
+                    </strong>
+                    <span className="text-indigo-700">
+                      15 pendaftar verified, 2 pending, dan 1 rejected beserta nilai C1–C5 langsung
+                      tersedia di periode ini.
+                    </span>
+                  </span>
+                </label>
+              )}
 
               <div className="flex justify-end gap-2.5 pt-2">
                 <button

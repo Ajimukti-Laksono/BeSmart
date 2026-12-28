@@ -28,6 +28,7 @@ import { useToast } from "../hooks/useToast";
 import RoleBadge from "../components/RoleBadge";
 import ConfirmModal from "../components/ConfirmModal";
 import BrandMark from "../components/BrandMark";
+import AnimatedBlueBackground from "../components/AnimatedBlueBackground";
 
 const NAV_BY_ROLE = {
   admin: [
@@ -52,12 +53,14 @@ const NAV_BY_ROLE = {
 
 function SidebarContent({ navItems, onNavigate }) {
   return (
-    <div className="flex h-full flex-col bg-slate-900 text-slate-100">
-      <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-5">
+    <div className="relative isolate flex h-full flex-col overflow-hidden bg-slate-950 text-white">
+      <AnimatedBlueBackground />
+
+      <div className="flex h-16 items-center gap-3 border-b border-white/15 px-5">
         <BrandMark className="h-10 w-10 shrink-0" />
         <div>
           <p className="text-base font-extrabold tracking-tight text-white">BeSmart</p>
-          <p className="text-[10px] font-medium tracking-wide text-slate-400">BEASISWA · ARAS</p>
+          <p className="text-[10px] font-medium tracking-wide text-indigo-200/85">BEASISWA · ARAS</p>
         </div>
       </div>
 
@@ -72,8 +75,8 @@ function SidebarContent({ navItems, onNavigate }) {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    ? "bg-indigo-600/90 text-white shadow-sm ring-1 ring-white/20"
+                    : "text-indigo-100/80 hover:bg-white/10 hover:text-white"
                 }`
               }
             >
@@ -84,8 +87,8 @@ function SidebarContent({ navItems, onNavigate }) {
         })}
       </nav>
 
-      <div className="border-t border-slate-800 p-4 text-xs text-slate-400">
-        <p className="font-medium text-slate-300">BeSmart v1.0</p>
+      <div className="border-t border-white/15 p-4 text-xs text-indigo-200/75">
+        <p className="font-medium text-indigo-100">BeSmart v1.0</p>
         <p className="mt-0.5">Additive Ratio Assessment</p>
       </div>
     </div>
@@ -130,7 +133,7 @@ export default function DashboardLayout() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="absolute right-3 top-4 z-20 rounded-lg p-1.5 text-indigo-100/80 hover:bg-white/10 hover:text-white"
               aria-label="Tutup menu"
             >
               <X className="h-5 w-5" />

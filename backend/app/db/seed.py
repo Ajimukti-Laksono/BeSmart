@@ -102,6 +102,69 @@ def _get_or_create_user(
     return user
 
 
+DEFAULT_CRITERIA_CODES = ["C1", "C2", "C3", "C4", "C5"]
+
+
+def seed_dummy_applicants_for_period(
+    db: Session,
+    period: ScholarshipPeriod,
+    create_sample_files: bool = True,
+) -> int:
+    """Mengisi 18 data dummy mahasiswa beserta nilai kriteria C1-C5 ke suatu periode secara idempoten."""
+    criteria_by_code = {
+        crit.kode_kriteria: crit
+        for crit in db.scalars(select(Criterion)).all()
+    }
+    upload_dir = settings.upload_path.resolve()
+    created_applicants = 0
+
+    for nama, email, nim, prodi, status_verif, raw_scores in DUMMY_APPLICANTS:
+        mhs_user = _get_or_create_user(
+            db, nama, email, "Mahasiswa123!", UserRole.MAHASISWA
+        )
+        applicant = db.scalar(
+            select(Applicant).where(
+                Applicant.period_id == period.id,
+                Applicant.user_id == mhs_user.id,
+            )
+        )
+        if applicant is None:
+            berkas_filename = None
+            if create_sample_files:
+                berkas_filename = _create_dummy_pdf(
+                    upload_dir,
+                    f"seed_berkas_p{period.id}_{nim}.pdf",
+                    nama,
+                    nim,
+                )
+
+            applicant = Applicant(
+                period_id=period.id,
+                user_id=mhs_user.id,
+                nim=nim,
+                nama_lengkap=nama,
+                program_studi=prodi,
+                berkas_path=berkas_filename,
+                status_verifikasi=status_verif,
+            )
+            db.add(applicant)
+            db.flush()
+            created_applicants += 1
+
+            for kode, val in zip(DEFAULT_CRITERIA_CODES, raw_scores):
+                crit = criteria_by_code.get(kode)
+                if crit is not None:
+                    db.add(
+                        ApplicantScore(
+                            applicant_id=applicant.id,
+                            criterion_id=crit.id,
+                            nilai_input=Decimal(str(val)),
+                        )
+                    )
+
+    return created_applicants
+
+
 def seed_database(db: Session, create_sample_files: bool = True) -> dict[str, int]:
     """Mengisi data demo lengkap secara idempoten (aman dijalankan berulang kali)."""
     _get_or_create_user(db, "Administrator BeSmart", "admin@besmart.ac.id", "Admin123!", UserRole.ADMIN)
@@ -136,50 +199,15 @@ def seed_database(db: Session, create_sample_files: bool = True) -> dict[str, in
             db.flush()
         criteria_list.append(crit)
 
-    upload_dir = settings.upload_path.resolve()
+    # Tetapkan data dummy mahasiswa ke seluruh periode yang sudah ada
+    all_periods = list(db.scalars(select(ScholarshipPeriod)).all())
     created_applicants = 0
-
-    for nama, email, nim, prodi, status_verif, raw_scores in DUMMY_APPLICANTS:
-        mhs_user = _get_or_create_user(
-            db, nama, email, "Mahasiswa123!", UserRole.MAHASISWA
+    for target_period in all_periods:
+        created_applicants += seed_dummy_applicants_for_period(
+            db=db,
+            period=target_period,
+            create_sample_files=create_sample_files,
         )
-        applicant = db.scalar(
-            select(Applicant).where(
-                Applicant.period_id == period.id,
-                Applicant.user_id == mhs_user.id,
-            )
-        )
-        if applicant is None:
-            berkas_filename = None
-            if create_sample_files:
-                berkas_filename = _create_dummy_pdf(
-                    upload_dir,
-                    f"seed_berkas_{nim}.pdf",
-                    nama,
-                    nim,
-                )
-
-            applicant = Applicant(
-                period_id=period.id,
-                user_id=mhs_user.id,
-                nim=nim,
-                nama_lengkap=nama,
-                program_studi=prodi,
-                berkas_path=berkas_filename,
-                status_verifikasi=status_verif,
-            )
-            db.add(applicant)
-            db.flush()
-            created_applicants += 1
-
-            for crit, val in zip(criteria_list, raw_scores):
-                db.add(
-                    ApplicantScore(
-                        applicant_id=applicant.id,
-                        criterion_id=crit.id,
-                        nilai_input=Decimal(str(val)),
-                    )
-                )
 
     db.commit()
     return {

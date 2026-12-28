@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.seed import seed_database
 from app.models import User
 from tests.conftest import auth_header
@@ -18,11 +19,15 @@ def test_aras_calculation_and_mahasiswa_visibility_gating(
     panitia_headers = auth_header(seed_users["panitia"])
     mhs_headers = auth_header(seed_users["mahasiswa"])
 
-    # Buat periode kuota 1
+    # Buat periode kuota 1 (kosong tanpa dummy untuk uji validasi awal)
     period = client.post(
         "/api/periods",
         headers=admin_headers,
-        json={"nama_periode": "Beasiswa ARAS Test 2026", "kuota_penerima": 1},
+        json={
+            "nama_periode": "Beasiswa ARAS Test 2026",
+            "kuota_penerima": 1,
+            "include_dummy_applicants": False,
+        },
     ).json()
     period_id = period["id"]
 
@@ -177,4 +182,62 @@ def test_seed_data_and_aras_calculation_end_to_end(
     assert body["total_lolos"] == 5
     assert body["period_status"] == "selesai"
     assert body["results"][0]["ranking"] == 1
+
+
+def test_create_period_auto_seeds_dummy_applicants_and_manual_seed_endpoint(
+    client: TestClient,
+    db_session: Session,
+    tmp_path,
+    monkeypatch,
+) -> None:
+    """Memastikan setiap periode baru otomatis terisi 18 dummy mahasiswa saat include_dummy_applicants=True."""
+    monkeypatch.setattr(settings, "UPLOAD_DIR", str(tmp_path))
+    seed_database(db_session, create_sample_files=False)
+
+    login_res = client.post(
+        "/api/auth/login",
+        json={"email": "admin@besmart.ac.id", "password": "Admin123!"},
+    )
+    admin_headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    # Buat periode baru dengan default include_dummy_applicants=True
+    new_period_res = client.post(
+        "/api/periods",
+        headers=admin_headers,
+        json={"nama_periode": "Beasiswa Riset 2026", "kuota_penerima": 4},
+    )
+    assert new_period_res.status_code == 201
+    new_period = new_period_res.json()
+    assert new_period["total_applicants"] == 18
+    assert new_period["verified_applicants"] == 15
+
+    # Periode baru ini langsung bisa dihitung ARAS
+    calc_res = client.post(
+        f"/api/aras/calculate/{new_period['id']}",
+        headers=admin_headers,
+    )
+    assert calc_res.status_code == 200
+    assert calc_res.json()["total_candidates"] == 15
+    assert calc_res.json()["total_lolos"] == 4
+
+    # Buat periode kosong lalu isi via endpoint /seed-dummy
+    empty_res = client.post(
+        "/api/periods",
+        headers=admin_headers,
+        json={
+            "nama_periode": "Periode Kosong",
+            "kuota_penerima": 3,
+            "include_dummy_applicants": False,
+        },
+    ).json()
+    assert empty_res["total_applicants"] == 0
+
+    filled_res = client.post(
+        f"/api/periods/{empty_res['id']}/seed-dummy",
+        headers=admin_headers,
+    )
+    assert filled_res.status_code == 200
+    assert filled_res.json()["total_applicants"] == 18
+    assert filled_res.json()["verified_applicants"] == 15
+
 

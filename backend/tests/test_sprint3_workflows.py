@@ -38,7 +38,11 @@ def test_periods_crud_and_status_rbac(
     create_res = client.post(
         "/api/periods",
         headers=admin_headers,
-        json={"nama_periode": "Beasiswa Unggulan 2026", "kuota_penerima": 5},
+        json={
+            "nama_periode": "Beasiswa Unggulan 2026",
+            "kuota_penerima": 5,
+            "include_dummy_applicants": False,
+        },
     )
     assert create_res.status_code == 201
     period_id = create_res.json()["id"]
@@ -140,7 +144,11 @@ def test_applicant_registration_scores_upload_and_panitia_verification(
     period = client.post(
         "/api/periods",
         headers=admin_headers,
-        json={"nama_periode": "Periode Test 2026", "kuota_penerima": 2},
+        json={
+            "nama_periode": "Periode Test 2026",
+            "kuota_penerima": 2,
+            "include_dummy_applicants": False,
+        },
     ).json()
     c1 = client.post(
         "/api/criteria",
@@ -278,7 +286,11 @@ def test_upload_validation_and_applicant_isolation(
     period = client.post(
         "/api/periods",
         headers=admin_headers,
-        json={"nama_periode": "Periode Upload Test", "kuota_penerima": 1},
+        json={
+            "nama_periode": "Periode Upload Test",
+            "kuota_penerima": 1,
+            "include_dummy_applicants": False,
+        },
     ).json()
 
     app_a = client.post(

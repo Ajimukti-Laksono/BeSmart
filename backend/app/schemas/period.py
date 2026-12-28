@@ -15,6 +15,10 @@ class PeriodCreate(BaseModel):
     kuota_penerima: int = Field(..., gt=0, description="Kuota penerima harus > 0")
     status: PeriodStatus = Field(default=PeriodStatus.BUKA)
     is_active: bool = Field(default=True)
+    include_dummy_applicants: bool = Field(
+        default=True,
+        description="Jika True, periode baru otomatis diisi data dummy mahasiswa (18 pendaftar).",
+    )
 
 
 class PeriodUpdate(BaseModel):

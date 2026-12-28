@@ -25,3 +25,8 @@ export async function deletePeriodApi(periodId) {
   return data;
 }
 
+export async function seedPeriodDummyApi(periodId) {
+  const { data } = await apiClient.post(`/periods/${periodId}/seed-dummy`);
+  return data;
+}
+

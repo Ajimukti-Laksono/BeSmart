@@ -7,6 +7,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, get_db, require_roles
+from app.db.seed import seed_dummy_applicants_for_period
 from app.models.applicant import Applicant, VerificationStatus
 from app.models.scholarship_period import PeriodStatus, ScholarshipPeriod
 from app.models.user import User, UserRole
@@ -91,7 +92,7 @@ def create_period(
     db: Session = Depends(get_db),
     _admin: User = Depends(require_roles(UserRole.ADMIN)),
 ) -> PeriodOut:
-    """Membuat periode seleksi beasiswa baru dengan kuota penerima > 0."""
+    """Membuat periode seleksi beasiswa baru dan otomatis mengisi data dummy mahasiswa bila aktif."""
     period = ScholarshipPeriod(
         nama_periode=payload.nama_periode.strip(),
         kuota_penerima=payload.kuota_penerima,
@@ -99,6 +100,35 @@ def create_period(
         is_active=payload.is_active,
     )
     db.add(period)
+    db.flush()
+
+    if payload.include_dummy_applicants:
+        seed_dummy_applicants_for_period(db=db, period=period, create_sample_files=True)
+
+    db.commit()
+    db.refresh(period)
+    return _build_period_out(db, period)
+
+
+@router.post(
+    "/{period_id}/seed-dummy",
+    response_model=PeriodOut,
+    summary="Isi data dummy mahasiswa ke periode tertentu (Admin)",
+)
+def seed_period_dummy_applicants(
+    period_id: int,
+    db: Session = Depends(get_db),
+    _admin: User = Depends(require_roles(UserRole.ADMIN)),
+) -> PeriodOut:
+    """Menambahkan 18 pendaftar dummy mahasiswa secara idempoten ke periode terpilih."""
+    period = db.get(ScholarshipPeriod, period_id)
+    if period is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Periode beasiswa tidak ditemukan.",
+        )
+
+    seed_dummy_applicants_for_period(db=db, period=period, create_sample_files=True)
     db.commit()
     db.refresh(period)
     return _build_period_out(db, period)
